@@ -1,0 +1,32 @@
+name: Compiler AnalySys.exe
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Installer les bibliothèques
+        run: |
+          python -m pip install --only-binary=:all: -r requirements.txt
+      - name: Compiler et vérifier
+        run: python build_exe.py
+      - name: Mettre le résultat à disposition
+        uses: actions/upload-artifact@v6
+        with:
+          name: AnalySys-Windows
+          path: dist/AnalySys
+          if-no-files-found: error
+          retention-days: 30
