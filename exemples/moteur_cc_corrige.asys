@@ -1,0 +1,593 @@
+{
+ "titre": "Asservissement de vitesse d'un moteur CC - corrigé",
+ "auteur": "",
+ "date": "29/12/2026",
+ "G": "2/((1+0.5p)(1+0.1p))",
+ "retard": "0",
+ "H": "1",
+ "params": "Kh=2.4; Th=0.001; Km=20; Tm=0.1; Te=0.002; Kt=0.02; Tt=0.005",
+ "type": "PI",
+ "corr": {
+  "Ti": "0.1"
+ },
+ "K": "1.9",
+ "voir": [
+  "BF"
+ ],
+ "signal": "Échelon",
+ "amp": "5",
+ "omega": "5",
+ "pert": true,
+ "pert_amp": "-1",
+ "pert_t": "0.5",
+ "tmax": "1",
+ "wmin": "",
+ "wmax": "",
+ "asymptotes": true,
+ "hz": false,
+ "reperes": true,
+ "pade": 4,
+ "var": "p",
+ "notes": "CORRIGÉ : ASSERVISSEMENT DE VITESSE D'UN MOTEUR À COURANT CONTINU\n\n1. Km = 1/k = 20 rad/s/V ; Tm = R.J/k² = 0,1 s ; Te = L/R = 2 ms. Comme Tm vaut 50 fois Te, 1 + Tm.p + Tm.Te.p² se factorise pratiquement en (1+Tm.p)(1+Te.p).\n2. L'inductance négligée, Cr demande un courant Cr/k = 1 A, donc une chute R.Cr/k = 1 V. D = -1 V.\n3. Gain statique de BO : 2,4 x 20 x 0,02 x K = 0,96 K. Pour K = 1 : S = 5 x 48/(1 + 0,96) = 122,4 rad/s au lieu de 250. L'écart vaut 51 %.\n4. K = 2 : écart 34 %. K = 10 : écart 9,4 %, Mphi = 58,7°, D = 20,6 %. K = 20 : écart 5 %, Mphi = 33°, D = 60,5 %. K = 50 : instable (limite à K = 48,5). Le gain seul ne peut pas annuler l'erreur.\n5. (1+Tm.p) est compensé : FTBO = 9,6 K / (p (1+0,001p)(1+0,002p)(1+0,005p)). Classe 1, donc erreur statique nulle, et le couple constant est également rejeté.\n6. K = 7,45 : Mphi = 60°, tr5% = 0,044 s, mais D = 9,5 % et uc atteint 38 V. Ce réglage est irréalisable : uc saturerait à 10 V et la réponse réelle ne serait pas celle du modèle linéaire.\n7. À t = 0, uc saute à 5K puis monte encore de quelques pour cent : il faut K < 1,9 environ. Avec K = 1,9 : uc max = 9,9 V, tr5% = 0,141 s, D = 0 %, Mphi = 81,7°, Mg = 27,6 dB. Au couple résistant, la vitesse descend à 244,3 rad/s puis revient à moins de 1 % de 250 en 0,2 s. La commande, et non la stabilité, limite ici la rapidité.\nPour lire uc, cocher « Commande uc » et décocher « Boucle fermée » : les deux échelles sont très différentes.\n",
+ "refs": [
+  {
+   "nom": "P, K = 1",
+   "projet": {
+    "G": "2/((1+0.5p)(1+0.1p))",
+    "retard": "0",
+    "H": "1",
+    "params": "Kh=2.4; Th=0.001; Km=20; Tm=0.1; Te=0.002; Kt=0.02; Tt=0.005",
+    "type": "Proportionnel",
+    "corr": {},
+    "K": "1",
+    "pade": 4,
+    "mode": "dessin",
+    "dessin": {
+     "blocs": [
+      {
+       "id": 1,
+       "type": "E",
+       "x": 0.0,
+       "y": 0.0,
+       "params": {},
+       "nom": "Consigne (V)",
+       "inv": false
+      },
+      {
+       "id": 2,
+       "type": "som",
+       "x": 90.0,
+       "y": 0.0,
+       "params": {
+        "g": "+",
+        "b": "−",
+        "h": "aucune"
+       },
+       "nom": "",
+       "inv": false
+      },
+      {
+       "id": 3,
+       "type": "C",
+       "x": 200.0,
+       "y": 0.0,
+       "params": {},
+       "nom": "",
+       "inv": false
+      },
+      {
+       "id": 4,
+       "type": "pre",
+       "x": 340.0,
+       "y": 0.0,
+       "params": {
+        "K": "Kh",
+        "T": "Th"
+       },
+       "nom": "Hacheur",
+       "inv": false
+      },
+      {
+       "id": 5,
+       "type": "som",
+       "x": 470.0,
+       "y": 0.0,
+       "params": {
+        "g": "+",
+        "b": "aucune",
+        "h": "+"
+       },
+       "nom": "",
+       "inv": false
+      },
+      {
+       "id": 6,
+       "type": "D",
+       "x": 470.0,
+       "y": -100.0,
+       "params": {},
+       "nom": "Couple résistant (V éq.)",
+       "inv": false
+      },
+      {
+       "id": 7,
+       "type": "mcc",
+       "x": 620.0,
+       "y": 0.0,
+       "params": {
+        "K": "Km",
+        "Tm": "Tm",
+        "Te": "Te"
+       },
+       "nom": "Moteur",
+       "inv": false
+      },
+      {
+       "id": 8,
+       "type": "S",
+       "x": 800.0,
+       "y": 0.0,
+       "params": {},
+       "nom": "Vitesse (rad/s)",
+       "inv": false
+      },
+      {
+       "id": 9,
+       "type": "cap",
+       "x": 440.0,
+       "y": 120.0,
+       "params": {
+        "K": "Kt",
+        "T": "Tt"
+       },
+       "nom": "Génératrice tachymétrique",
+       "inv": true
+      },
+      {
+       "id": 10,
+       "type": "sonde",
+       "x": 340.0,
+       "y": -100.0,
+       "params": {},
+       "nom": "Commande uc",
+       "inv": false
+      }
+     ],
+     "liens": [
+      {
+       "de": 1,
+       "vers": 2,
+       "port": "g",
+       "pli": null
+      },
+      {
+       "de": 2,
+       "vers": 3,
+       "port": "e",
+       "pli": null
+      },
+      {
+       "de": 3,
+       "vers": 4,
+       "port": "e",
+       "pli": null
+      },
+      {
+       "de": 4,
+       "vers": 5,
+       "port": "g",
+       "pli": null
+      },
+      {
+       "de": 6,
+       "vers": 5,
+       "port": "h",
+       "pli": null
+      },
+      {
+       "de": 5,
+       "vers": 7,
+       "port": "e",
+       "pli": null
+      },
+      {
+       "de": 7,
+       "vers": 8,
+       "port": "e",
+       "pli": null
+      },
+      {
+       "de": 7,
+       "vers": 9,
+       "port": "e",
+       "pli": null
+      },
+      {
+       "de": 9,
+       "vers": 2,
+       "port": "b",
+       "pli": null
+      },
+      {
+       "de": 3,
+       "vers": 10,
+       "port": "e",
+       "pli": null
+      }
+     ],
+     "coupure": null
+    }
+   }
+  },
+  {
+   "nom": "PI, K = 7.45",
+   "projet": {
+    "G": "2/((1+0.5p)(1+0.1p))",
+    "retard": "0",
+    "H": "1",
+    "params": "Kh=2.4; Th=0.001; Km=20; Tm=0.1; Te=0.002; Kt=0.02; Tt=0.005",
+    "type": "PI",
+    "corr": {
+     "Ti": "0.1"
+    },
+    "K": "7.45",
+    "pade": 4,
+    "mode": "dessin",
+    "dessin": {
+     "blocs": [
+      {
+       "id": 1,
+       "type": "E",
+       "x": 0.0,
+       "y": 0.0,
+       "params": {},
+       "nom": "Consigne (V)",
+       "inv": false
+      },
+      {
+       "id": 2,
+       "type": "som",
+       "x": 90.0,
+       "y": 0.0,
+       "params": {
+        "g": "+",
+        "b": "−",
+        "h": "aucune"
+       },
+       "nom": "",
+       "inv": false
+      },
+      {
+       "id": 3,
+       "type": "C",
+       "x": 200.0,
+       "y": 0.0,
+       "params": {},
+       "nom": "",
+       "inv": false
+      },
+      {
+       "id": 4,
+       "type": "pre",
+       "x": 340.0,
+       "y": 0.0,
+       "params": {
+        "K": "Kh",
+        "T": "Th"
+       },
+       "nom": "Hacheur",
+       "inv": false
+      },
+      {
+       "id": 5,
+       "type": "som",
+       "x": 470.0,
+       "y": 0.0,
+       "params": {
+        "g": "+",
+        "b": "aucune",
+        "h": "+"
+       },
+       "nom": "",
+       "inv": false
+      },
+      {
+       "id": 6,
+       "type": "D",
+       "x": 470.0,
+       "y": -100.0,
+       "params": {},
+       "nom": "Couple résistant (V éq.)",
+       "inv": false
+      },
+      {
+       "id": 7,
+       "type": "mcc",
+       "x": 620.0,
+       "y": 0.0,
+       "params": {
+        "K": "Km",
+        "Tm": "Tm",
+        "Te": "Te"
+       },
+       "nom": "Moteur",
+       "inv": false
+      },
+      {
+       "id": 8,
+       "type": "S",
+       "x": 800.0,
+       "y": 0.0,
+       "params": {},
+       "nom": "Vitesse (rad/s)",
+       "inv": false
+      },
+      {
+       "id": 9,
+       "type": "cap",
+       "x": 440.0,
+       "y": 120.0,
+       "params": {
+        "K": "Kt",
+        "T": "Tt"
+       },
+       "nom": "Génératrice tachymétrique",
+       "inv": true
+      },
+      {
+       "id": 10,
+       "type": "sonde",
+       "x": 340.0,
+       "y": -100.0,
+       "params": {},
+       "nom": "Commande uc",
+       "inv": false
+      }
+     ],
+     "liens": [
+      {
+       "de": 1,
+       "vers": 2,
+       "port": "g",
+       "pli": null
+      },
+      {
+       "de": 2,
+       "vers": 3,
+       "port": "e",
+       "pli": null
+      },
+      {
+       "de": 3,
+       "vers": 4,
+       "port": "e",
+       "pli": null
+      },
+      {
+       "de": 4,
+       "vers": 5,
+       "port": "g",
+       "pli": null
+      },
+      {
+       "de": 6,
+       "vers": 5,
+       "port": "h",
+       "pli": null
+      },
+      {
+       "de": 5,
+       "vers": 7,
+       "port": "e",
+       "pli": null
+      },
+      {
+       "de": 7,
+       "vers": 8,
+       "port": "e",
+       "pli": null
+      },
+      {
+       "de": 7,
+       "vers": 9,
+       "port": "e",
+       "pli": null
+      },
+      {
+       "de": 9,
+       "vers": 2,
+       "port": "b",
+       "pli": null
+      },
+      {
+       "de": 3,
+       "vers": 10,
+       "port": "e",
+       "pli": null
+      }
+     ],
+     "coupure": null
+    }
+   }
+  }
+ ],
+ "mesures": null,
+ "mode": "dessin",
+ "dessin": {
+  "blocs": [
+   {
+    "id": 1,
+    "type": "E",
+    "x": 0.0,
+    "y": 0.0,
+    "params": {},
+    "nom": "Consigne (V)",
+    "inv": false
+   },
+   {
+    "id": 2,
+    "type": "som",
+    "x": 90.0,
+    "y": 0.0,
+    "params": {
+     "g": "+",
+     "b": "−",
+     "h": "aucune"
+    },
+    "nom": "",
+    "inv": false
+   },
+   {
+    "id": 3,
+    "type": "C",
+    "x": 200.0,
+    "y": 0.0,
+    "params": {},
+    "nom": "",
+    "inv": false
+   },
+   {
+    "id": 4,
+    "type": "pre",
+    "x": 340.0,
+    "y": 0.0,
+    "params": {
+     "K": "Kh",
+     "T": "Th"
+    },
+    "nom": "Hacheur",
+    "inv": false
+   },
+   {
+    "id": 5,
+    "type": "som",
+    "x": 470.0,
+    "y": 0.0,
+    "params": {
+     "g": "+",
+     "b": "aucune",
+     "h": "+"
+    },
+    "nom": "",
+    "inv": false
+   },
+   {
+    "id": 6,
+    "type": "D",
+    "x": 470.0,
+    "y": -100.0,
+    "params": {},
+    "nom": "Couple résistant (V éq.)",
+    "inv": false
+   },
+   {
+    "id": 7,
+    "type": "mcc",
+    "x": 620.0,
+    "y": 0.0,
+    "params": {
+     "K": "Km",
+     "Tm": "Tm",
+     "Te": "Te"
+    },
+    "nom": "Moteur",
+    "inv": false
+   },
+   {
+    "id": 8,
+    "type": "S",
+    "x": 800.0,
+    "y": 0.0,
+    "params": {},
+    "nom": "Vitesse (rad/s)",
+    "inv": false
+   },
+   {
+    "id": 9,
+    "type": "cap",
+    "x": 440.0,
+    "y": 120.0,
+    "params": {
+     "K": "Kt",
+     "T": "Tt"
+    },
+    "nom": "Génératrice tachymétrique",
+    "inv": true
+   },
+   {
+    "id": 10,
+    "type": "sonde",
+    "x": 340.0,
+    "y": -100.0,
+    "params": {},
+    "nom": "Commande uc",
+    "inv": false
+   }
+  ],
+  "liens": [
+   {
+    "de": 1,
+    "vers": 2,
+    "port": "g",
+    "pli": null
+   },
+   {
+    "de": 2,
+    "vers": 3,
+    "port": "e",
+    "pli": null
+   },
+   {
+    "de": 3,
+    "vers": 4,
+    "port": "e",
+    "pli": null
+   },
+   {
+    "de": 4,
+    "vers": 5,
+    "port": "g",
+    "pli": null
+   },
+   {
+    "de": 6,
+    "vers": 5,
+    "port": "h",
+    "pli": null
+   },
+   {
+    "de": 5,
+    "vers": 7,
+    "port": "e",
+    "pli": null
+   },
+   {
+    "de": 7,
+    "vers": 8,
+    "port": "e",
+    "pli": null
+   },
+   {
+    "de": 7,
+    "vers": 9,
+    "port": "e",
+    "pli": null
+   },
+   {
+    "de": 9,
+    "vers": 2,
+    "port": "b",
+    "pli": null
+   },
+   {
+    "de": 3,
+    "vers": 10,
+    "port": "e",
+    "pli": null
+   }
+  ],
+  "coupure": null
+ },
+ "format": "analysys",
+ "version": "1.1"
+}

@@ -1,0 +1,210 @@
+{
+ "titre": "Asservissement de vitesse d'un moteur CC",
+ "auteur": "",
+ "date": "29/12/2026",
+ "G": "2/((1+0.5p)(1+0.1p))",
+ "retard": "0",
+ "H": "1",
+ "params": "Kh=2.4; Th=0.001; Km=20; Tm=0.1; Te=0.002; Kt=0.02; Tt=0.005",
+ "type": "Proportionnel",
+ "corr": {},
+ "K": "1",
+ "voir": [
+  "BF"
+ ],
+ "signal": "Échelon",
+ "amp": "5",
+ "omega": "5",
+ "pert": true,
+ "pert_amp": "-1",
+ "pert_t": "0.5",
+ "tmax": "1",
+ "wmin": "",
+ "wmax": "",
+ "asymptotes": true,
+ "hz": false,
+ "reperes": true,
+ "pade": 4,
+ "var": "p",
+ "notes": "ÉTUDE : ASSERVISSEMENT DE VITESSE D'UN MOTEUR À COURANT CONTINU\n\nDONNÉES\nMoteur 24 V : R = 1 ohm, L = 2 mH, k = 0,05 V/(rad/s) = 0,05 N.m/A, J = 2,5e-4 kg.m².\nHacheur : gain 2,4 (10 V donnent 24 V), constante de temps 1 ms.\nGénératrice tachymétrique et son filtre : 0,02 V/(rad/s), 5 ms.\nLa commande uc est limitée à 10 V.\n\nCAHIER DES CHARGES (échelon de consigne de 5 V, soit 250 rad/s)\nErreur statique nulle, y compris avec un couple résistant de 0,05 N.m.\nTemps de réponse à 5 % inférieur à 0,15 s, dépassement inférieur à 5 %.\nMarge de phase supérieure à 60°, marge de gain supérieure à 10 dB.\nCommande uc inférieure à 10 V.\n\nQUESTIONS\n1. Calculer Km, Tm et Te. Justifier la forme Km/((1+Tm.p)(1+Te.p)).\n2. Montrer qu'un couple résistant Cr équivaut à une tension -R.Cr/k à l'entrée du moteur.\n3. Correcteur proportionnel, K = 1 : calculer la vitesse finale, puis la relever sur la courbe.\n4. Augmenter K (2, 10, 20, 50). Relever l'erreur, la marge de phase et le dépassement. Conclure.\n5. Choisir un correcteur PI avec Ti = Tm. Que devient la FTBO ? Quelle est l'erreur statique ?\n6. Avec l'assistant, régler K pour une marge de phase de 60°. Relever la valeur maximale de uc.\n7. Choisir K pour respecter tout le cahier des charges. Vérifier l'effet du couple à t = 0,5 s.\n",
+ "refs": [],
+ "mesures": null,
+ "mode": "dessin",
+ "dessin": {
+  "blocs": [
+   {
+    "id": 1,
+    "type": "E",
+    "x": 0.0,
+    "y": 0.0,
+    "params": {},
+    "nom": "Consigne (V)",
+    "inv": false
+   },
+   {
+    "id": 2,
+    "type": "som",
+    "x": 90.0,
+    "y": 0.0,
+    "params": {
+     "g": "+",
+     "b": "−",
+     "h": "aucune"
+    },
+    "nom": "",
+    "inv": false
+   },
+   {
+    "id": 3,
+    "type": "C",
+    "x": 200.0,
+    "y": 0.0,
+    "params": {},
+    "nom": "",
+    "inv": false
+   },
+   {
+    "id": 4,
+    "type": "pre",
+    "x": 340.0,
+    "y": 0.0,
+    "params": {
+     "K": "Kh",
+     "T": "Th"
+    },
+    "nom": "Hacheur",
+    "inv": false
+   },
+   {
+    "id": 5,
+    "type": "som",
+    "x": 470.0,
+    "y": 0.0,
+    "params": {
+     "g": "+",
+     "b": "aucune",
+     "h": "+"
+    },
+    "nom": "",
+    "inv": false
+   },
+   {
+    "id": 6,
+    "type": "D",
+    "x": 470.0,
+    "y": -100.0,
+    "params": {},
+    "nom": "Couple résistant (V éq.)",
+    "inv": false
+   },
+   {
+    "id": 7,
+    "type": "mcc",
+    "x": 620.0,
+    "y": 0.0,
+    "params": {
+     "K": "Km",
+     "Tm": "Tm",
+     "Te": "Te"
+    },
+    "nom": "Moteur",
+    "inv": false
+   },
+   {
+    "id": 8,
+    "type": "S",
+    "x": 800.0,
+    "y": 0.0,
+    "params": {},
+    "nom": "Vitesse (rad/s)",
+    "inv": false
+   },
+   {
+    "id": 9,
+    "type": "cap",
+    "x": 440.0,
+    "y": 120.0,
+    "params": {
+     "K": "Kt",
+     "T": "Tt"
+    },
+    "nom": "Génératrice tachymétrique",
+    "inv": true
+   },
+   {
+    "id": 10,
+    "type": "sonde",
+    "x": 340.0,
+    "y": -100.0,
+    "params": {},
+    "nom": "Commande uc",
+    "inv": false
+   }
+  ],
+  "liens": [
+   {
+    "de": 1,
+    "vers": 2,
+    "port": "g",
+    "pli": null
+   },
+   {
+    "de": 2,
+    "vers": 3,
+    "port": "e",
+    "pli": null
+   },
+   {
+    "de": 3,
+    "vers": 4,
+    "port": "e",
+    "pli": null
+   },
+   {
+    "de": 4,
+    "vers": 5,
+    "port": "g",
+    "pli": null
+   },
+   {
+    "de": 6,
+    "vers": 5,
+    "port": "h",
+    "pli": null
+   },
+   {
+    "de": 5,
+    "vers": 7,
+    "port": "e",
+    "pli": null
+   },
+   {
+    "de": 7,
+    "vers": 8,
+    "port": "e",
+    "pli": null
+   },
+   {
+    "de": 7,
+    "vers": 9,
+    "port": "e",
+    "pli": null
+   },
+   {
+    "de": 9,
+    "vers": 2,
+    "port": "b",
+    "pli": null
+   },
+   {
+    "de": 3,
+    "vers": 10,
+    "port": "e",
+    "pli": null
+   }
+  ],
+  "coupure": null
+ },
+ "format": "analysys",
+ "version": "1.1"
+}
