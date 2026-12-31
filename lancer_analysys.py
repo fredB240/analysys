@@ -114,9 +114,11 @@ def autotest():
         p.setOutputFileName(chemin("i.pdf"))
         f.peindre(p, f.images_pages(["temps"]))
         assert os.path.getsize(chemin("i.pdf")) > 10000
-        d = os.path.join(A.QLibraryInfo.path(A.QLibraryInfo.LibraryPath.PluginsPath), "printsupport")
-        assert os.path.isdir(d) and os.listdir(d), "module d'impression de Qt absent"
-        return ", ".join(os.listdir(d))
+        # Sous Windows, l'accès aux imprimantes est intégré à Qt6PrintSupport.dll (aucun module à
+        # part). La liste peut être vide sur le serveur de compilation : elle est informative.
+        from PySide6.QtPrintSupport import QPrinterInfo
+        return "document produit ; imprimantes vues : %s" % (
+            ", ".join(QPrinterInfo.availablePrinterNames()) or "aucune")
 
     for nom, f in (("Chargement des bibliothèques", charge), ("Fenêtre principale", fenetre),
                    ("Calculs de référence", calcul), ("Exemples", exemples),
