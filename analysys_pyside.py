@@ -30,7 +30,7 @@ from scipy.linalg import expm, matrix_balance
 from scipy.optimize import brentq, linear_sum_assignment
 
 APP_NOM = "AnalySys"
-APP_VERSION = "1.1"
+APP_VERSION = "1.2"
 APP_TITRE = "AnalySys - Analyse des systèmes asservis"
 A_PROPOS = "Application développée par Frédéric BOUDIE"
 EXTENSION = ".asys"
@@ -610,7 +610,7 @@ def projet_neuf():
         "pert": False, "pert_amp": "0.5", "pert_t": "2",
         "tmax": "", "wmin": "", "wmax": "",
         "asymptotes": True, "hz": False, "reperes": True, "pade": 4, "var": "p",
-        "notes": "", "refs": [], "mesures": None,
+        "notes": "", "refs": [], "mesures": None, "caches": [],
         "mode": "standard", "dessin": {"blocs": [], "liens": [], "coupure": None},
     }
 
@@ -634,6 +634,7 @@ def projet_valide(d):
         if ok:
             base[k] = x
     base["voir"] = [k for k in SYSTEMES if k in base["voir"]]
+    base["caches"] = [k for k in base["caches"] if isinstance(k, str)]
     base["corr"] = {str(k): str(v) for k, v in base["corr"].items()}
     if base["type"] not in CORRECTEURS:
         base["type"] = "Proportionnel"
@@ -1003,8 +1004,11 @@ class Analyse:
             self._construit_standard(noms)
         T = self.T
         self.voir = [k for k in SYSTEMES if k in p["voir"] and k in self.sys]
+        # Courbes affichées dans l'onglet Temporel
+        self.visibles = [k for k in self.voir if k not in p["caches"]]
         # La commande de la boucle standard a son propre graphique temporel
-        self.cmd_a_part = p["mode"] != "dessin" and "CMD" in self.voir and len(self.voir) > 1
+        self.cmd_a_part = (p["mode"] != "dessin" and "CMD" in self.visibles
+                           and len(self.visibles) > 1)
 
         # Stabilité : polynômes caractéristiques NON simplifiés (modes cachés vus)
         self.routh_bf, self.routh_bo = routh(self.delta), routh(self.delta_bo)
@@ -1649,6 +1653,14 @@ def _lim(ax, ys, bornes=None):
     ax.set_ylim(a - 0.06 * e, b + 0.10 * e)
 
 
+def courbes_temps(an):
+    """Courbes que l'on peut afficher ou masquer dans l'onglet Temporel : (clé, nom, couleur)."""
+    r = [] if an.p["signal"] == "Impulsion" else [("entree", "Entrée e(t)", "#999999")]
+    r += [(k, an.infos[k][1], an.infos[k][2]) for k in an.voir]
+    r += [("ref%d" % i, q[0], q[2]) for i, q in enumerate(an.refs)]
+    return r + ([("mesures", "Mesures", "#555555")] if an.p["mesures"] else [])
+
+
 def trace_temps(ax, an, axc=None):
     """Réponses temporelles ; la commande u(t) a son propre graphique (axc)."""
     t, u, res = an.temps()
@@ -1657,8 +1669,9 @@ def trace_temps(ax, an, axc=None):
             "Sinus": "à un sinus", "Carré": "à un signal carré"}
     _axe(ax, "Réponse " + noms[sig], "Temps (s)", "Amplitude")
     ys, impropres = [], []
-    cles = [k for k in an.voir if not (k == "CMD" and axc is not None)]
-    if sig != "Impulsion":
+    caches = an.p["caches"]
+    cles = [k for k in an.visibles if not (k == "CMD" and axc is not None)]
+    if sig != "Impulsion" and "entree" not in caches:
         ax.plot(t, u, color="#999999", lw=1.2, ls="--", label="Entrée e(t)")
         ys.append(u)
     for k in cles:
@@ -1676,9 +1689,10 @@ def trace_temps(ax, an, axc=None):
         ys = [y for y in ys if not any(y is res[k] for k in divergents)]
         ax.text(0.99, 0.01, "Échelle réglée sur la boucle fermée (%s diverge)" % ", ".join(
             divergents), transform=ax.transAxes, ha="right", fontsize=7.5, color=ENCRE2)
-    ref = next((k for k in cles if res[k] is not None), None)
-    for nom, a, c, st in an.refs:
-        if ref:
+    # Les réglages mémorisés suivent le premier système affiché
+    ref = next((k for k in cles + an.voir if res[k] is not None), None)
+    for i, (nom, a, c, st) in enumerate(an.refs):
+        if ref and "ref%d" % i not in caches:
             a.tmax = an.tmax
             y = a.temps([ref])[2][ref] if ref in a.sys else None
             if y is not None:
@@ -1686,12 +1700,12 @@ def trace_temps(ax, an, axc=None):
                     nom, an.infos[ref][0]))[0], "temps", nom)
                 ys.append(y)
     m = an.p["mesures"]
-    if m:
+    if m and "mesures" not in caches:
         ax.plot(m["t"], m["y"], ls="none", marker="o", ms=3.5, color="#555555", mfc="white",
                 label="Mesures importées", zorder=5)
         ys.append(np.array(m["y"], float))
     # Repères : bande à 5 %, dépassement
-    q = an.perf.get(ref) if ref else None
+    q = an.perf.get(ref) if ref in cles else None
     if an.p["reperes"] and sig == "Échelon" and q and an.amp and not (
             an.p["pert"] and ref in an.sys_pert):
         vf = q["vf"] * an.amp
@@ -1706,7 +1720,7 @@ def trace_temps(ax, an, axc=None):
                     mec="white", zorder=6)
             ax.annotate("D = %s %%" % fmt(q["D"], 3), (q["tp"], q["ymax"] * an.amp),
                         xytext=(6, 5), textcoords="offset points", fontsize=8)
-    if an.p["pert"] and an.pert_amp and any(k in an.voir for k in an.sys_pert) \
+    if an.p["pert"] and an.pert_amp and any(k in an.visibles for k in an.sys_pert) \
             and an.pert_t < an.tmax:
         ax.axvline(an.pert_t, color=ENCRE2, lw=1, ls="-.")
         ax.annotate("perturbation", (an.pert_t, 0.97), xycoords=("data", "axes fraction"),
@@ -1715,6 +1729,9 @@ def trace_temps(ax, an, axc=None):
         ax.text(0.5, 0.5, "Non simulable (système impropre) : " + ", ".join(impropres) +
                 "\nAjoutez un filtre sur l'action dérivée.", ha="center", transform=ax.transAxes,
                 color=ENCRE2)
+    if not ys and not impropres:
+        ax.text(0.5, 0.5, "Aucune courbe affichée : cochez-en une.", ha="center",
+                transform=ax.transAxes, color=ENCRE2)
     _lim(ax, ys)
     ax.set_xlim(0, an.tmax)
     _legende(ax, loc="best")
@@ -2437,6 +2454,8 @@ AIDE = [
     ("h", "Graphiques"),
     ("p", "Clic gauche près d'une courbe : lecture des valeurs. Clic droit : effacer les lectures. "
           "La barre d'outils permet de zoomer, de déplacer et de revenir à la vue initiale."),
+    ("p", "Onglet Temporel : les cases au-dessus du graphique affichent ou masquent chaque courbe, "
+          "et l'échelle s'adapte à celles qui restent. Le rapport PDF suit ce choix."),
     ("p", "« Mémoriser » conserve le réglage actuel en trait interrompu pour le comparer aux "
           "suivants (3 au maximum)."),
     ("h", "Retard pur"),
@@ -2978,7 +2997,7 @@ def _uni_poly(a, v):
     for i, c in enumerate(a):
         if c == 0:
             continue
-        x = fmt(abs(float(c)), 3)
+        x = fmt(abs(float(c)), 4)
         mon = "" if i == 0 else v + ("" if i == 1 else str(i).translate(_EXPOSANTS))
         r += ("-" if c < 0 and not r else " - " if c < 0 else " + " if r else "") + (
             mon if x == "1" and mon else x + mon)
@@ -3781,7 +3800,7 @@ from PySide6.QtGui import (QAction, QActionGroup, QColor, QCursor, QDesktopServi
                            QImage, QKeySequence, QPen, QPolygonF, QPageLayout, QPageSize, QPainter, QPixmap)
 from PySide6.QtPrintSupport import QPrintDialog, QPrinter, QPrintPreviewDialog
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
-                               QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QInputDialog,
+                               QFileDialog, QFormLayout, QGridLayout, QGroupBox, QHBoxLayout, QInputDialog,
                                QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPlainTextEdit,
                                QPushButton, QRadioButton, QScrollArea, QSlider, QSplitter, QTabWidget,
                                QTextBrowser, QVBoxLayout, QWidget)
@@ -3801,6 +3820,16 @@ def icone_application():
         px.loadFromData(QByteArray(base64.b64decode(b)), "PNG")
         ic.addPixmap(px)
     return ic
+
+
+def pastille(couleur):
+    """Petit trait de couleur placé devant le nom d'une courbe."""
+    px = QPixmap(16, 16)
+    px.fill(Qt.GlobalColor.transparent)
+    q = QPainter(px)
+    q.fillRect(0, 6, 16, 4, QColor(couleur))
+    q.end()
+    return QIcon(px)
 
 
 def blocs_html(blocs):
@@ -4083,13 +4112,8 @@ class Fenetre(QMainWindow):
         f = groupe("Systèmes à tracer (temporel et Bode)")
         self.voir = {}
         for k, (_, desc, coul) in SYSTEMES.items():
-            px = QPixmap(16, 16)
-            px.fill(Qt.GlobalColor.transparent)
-            q = QPainter(px)
-            q.fillRect(0, 6, 16, 4, coul)
-            q.end()
             b = QCheckBox(desc)
-            b.setIcon(QIcon(px))
+            b.setIcon(pastille(coul))
             b.toggled.connect(lambda *_: self.planifie())
             f.addRow(b)
             self.voir[k] = b
@@ -4136,6 +4160,12 @@ class Fenetre(QMainWindow):
             w = QWidget()
             v = QVBoxLayout(w)
             v.setContentsMargins(0, 0, 0, 0)
+            if cle == "temps":
+                self.g_courbes = QGridLayout()
+                self.g_courbes.setContentsMargins(10, 6, 10, 0)
+                self.g_courbes.setColumnStretch(4, 1)
+                self.courbes, self.c_courbes = None, {}
+                v.addLayout(self.g_courbes)
             fig = Figure(dpi=100, facecolor="white")
             can = FigureCanvasQTAgg(fig)
             b = BarreOutils(can, w)
@@ -4231,7 +4261,11 @@ class Fenetre(QMainWindow):
 
     def recalcule(self):
         self.minuterie.stop()
+        # Un système que l'on vient de cocher à gauche redevient visible dans l'onglet Temporel
+        avant = self.projet["voir"]
         self.projet = self.vers_projet()
+        self.projet["caches"] = [k for k in self.projet["caches"] if k in avant or
+                                 k not in self.projet["voir"]]
         self.champs["omega"].setEnabled(self.projet["signal"] in ("Sinus", "Carré"))
         for k in ("pert_amp", "pert_t"):
             self.champs[k].setEnabled(self.projet["pert"])
@@ -4261,9 +4295,33 @@ class Fenetre(QMainWindow):
                 n = SYSTEMES[k][1]
             c.setText(n.replace("&", "&&"))
             c.setEnabled(k in self.an.sys)
+        self.maj_courbes()
         self.a_tracer = set(self.cles_onglets)
         self.trace_visible()
         return True
+
+    def maj_courbes(self):
+        """Cases d'affichage des courbes, au-dessus du graphique temporel."""
+        L = courbes_temps(self.an)
+        if L != self.courbes:
+            self.courbes = L
+            for c in self.c_courbes.values():
+                self.g_courbes.removeWidget(c)
+                c.hide()
+                c.deleteLater()
+            self.c_courbes = {}
+            for i, (k, nom, coul) in enumerate(L):
+                c = self.c_courbes[k] = QCheckBox(nom.replace("&", "&&"))
+                c.setIcon(pastille(coul))
+                c.clicked.connect(lambda *_, k=k, c=c: self.bascule_courbe(k, c.isChecked()))
+                self.g_courbes.addWidget(c, i // 4, i % 4)
+        for k, c in self.c_courbes.items():
+            c.setChecked(k not in self.projet["caches"])
+
+    def bascule_courbe(self, cle, visible):
+        c = [k for k in self.projet["caches"] if k != cle]
+        self.projet["caches"] = c if visible else c + [cle]
+        self.recalcule()
 
     def trace_visible(self):
         cle = self.cles_onglets[self.onglets.currentIndex()]
@@ -4581,6 +4639,7 @@ class Fenetre(QMainWindow):
 
     def effacer_refs(self):
         self.projet["refs"] = []
+        self.projet["caches"] = [k for k in self.projet["caches"] if not k.startswith("ref")]
         self.recalcule()
 
     def assistant(self):

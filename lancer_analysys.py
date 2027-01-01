@@ -120,8 +120,17 @@ def autotest():
         return "document produit ; imprimantes vues : %s" % (
             ", ".join(QPrinterInfo.availablePrinterNames()) or "aucune")
 
+    def courbes():
+        f = X["f"]
+        f.montre("temps")
+        k = f.an.voir[0]
+        f.c_courbes[k].click()
+        assert k in f.projet["caches"] and k not in f.an.visibles
+        f.c_courbes[k].click()
+        assert k not in f.projet["caches"]
+
     for nom, f in (("Chargement des bibliothèques", charge), ("Fenêtre principale", fenetre),
-                   ("Calculs de référence", calcul), ("Exemples", exemples),
+                   ("Calculs de référence", calcul), ("Exemples", exemples), ("Affichage des courbes", courbes),
                    ("Enregistrement et exports", fichiers), ("Impression", impression)):
         etape(nom, f)
         if not ok:
